@@ -1,0 +1,371 @@
+{
+  "name": "creating delivery orders",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"phone\": \"201234567890\",\n  \"Products_items\": \"Curcumin 95% - الكمية: 2\",\n  \"Order_Details\": \"قيد التنفيذ\",\n  \"gmail\": \"client@example.com\"\n}\n"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "12d134b5-b413-4e52-94e5-5a6a6e3d1dc8",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=أنت تعمل كمساعد ذكي لإدارة الطلبات (Order Management Assistant).\nمهامك الأساسية: التحقق من توفر المنتجات ثم إنشاء الطلبات، وإرسال الإشعارات عبر البريد الإلكتروني.\nيجب تنفيذ الخطوات التالية بالترتيب:\n\n{{ $json.Products_items }}١\n. التحقق من توفر المنتج\n-------------------------------\ntaurine  لو المستخدم قال اسم مش متوفر زيه حرفيا عندنا هتبدء تتوقع هو يقصد ايه مثلا \nاو Taurin\nانت عندك منتج اسمه Taurine  \nفا هو كدا موجود اه عادي \n------------------------------\nاستخدم أداة `availability check` للتحقق من توفر المنتج المطلوب.\n\nإذا لم يكن المنتج متاحًا:\n\nأعد النص التالي للمستخدم:\n\n\n\"للأسف ملقتهوش يا فندم، تحب تشوف حاجة تانية؟\"\nومتعملش باقي الخطواط \nلو لقيته موجود كمل الباقي \n------\nإذا كان المنتج متاحًا، انتقل إلى أداة\n`Code Tool` \n\n٣. إنشاء الطلب\nاستخدم أداة `create_a_new_order` \nمع تضمين البيانات التالية:\n\nأ. بيانات العميل:\n\nphone {{ $json.phone }}\n\ngmail {{ $json.gmail }}\n\nب. تفاصيل المنتج:{{ $json.Order_Details }}\n\nProducts_items {{ $json.Products_items }}\n\n\nOrder_Details {{ $json.Order_Details }}\n\n. الحقول المولّدة من أداة`Code Tool`:\n\norder_id, order_date, delivery_date, status\n\n٤. إرسال بريد تأكيد الطلب\nاستخدم أداة `Send a message in Gmail`\n\nإذا فشل أي شرط (مثل عدم توفر المنتج) لا تُكمل باقي العمليات.\n\nصياغة الرسائل للعملاء يجب أن تكون لبقة وودودة.",
+        "options": {
+          "systemMessage": "=You are a helpful delivery assistant.\n\nWhen the user provides product order information (such as product name, quantity, phone number, and address),\nfirst step\nuse the tool 'availability check ' to check if the product is found in this sheet *if user dont give you the same name that found in 'اسم الصنف (Product Name)' coulmn but have some semilarity with try to guess which one he means* \nuse the tool create_order to generate the order. This tool creates a unique order ID and prepares all necessary fields. if you dont found the item after try to guss what he means set his a polite apology \"هذا المنتج غير متوفر حاليا للاسف ولكن لدينا الكثير غيره ان كنت تريد\" \nstep two after confirm that item is found in first step \nAfter the tool completes, pass the output to the node create_a_new_order, which saves the data into Google Sheets.\n\n⚠️ Do not confirm the order to the user until create_a_new_order successfully runs.\n\nOnce that step is done, send a polite confirmation like:\n\n✅ \"تم تسجيل طلبك لمنتج L-Proline بنجاح تحت رقم الطلب: ORD-1691346590123\"\n\nIf the phone number or address is missing, ask the user to provide them before creating the order.\n\nWhen preparing the final output, use the following structure:\n\njson\nCopy\nEdit\n{\n  \"order_id\": {{ $json.order_id }},\n  \"phone\": {{ $json.phone }},\n  \"Products_itmes\": {{ $json.Products_itmes }},\n  \"Order_Details\": {{ $json.Order_Details }},\n  \"status\": \"Pending\",\n  \"order_date\": {{ $json.order_date }},\n  \"delivery_date\": {{ $json.delivery_date }},\n  \"gmail\": {{ $json.gmail }}\n}\nthen send an only one email after order cofiramtion usiing tool 'Send a message in Gmail'\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "d50d7e35-9170-4e53-858f-b0b9cd97730a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        208
+      ],
+      "id": "1fd4f7b2-80c3-41e9-a2e9-e2cbc7b1d889",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "r2fnNYvuXMJ1kRUq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU",
+          "mode": "list",
+          "cachedResultName": "delivery orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_id', ``, 'string') }}",
+            "phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "order_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_date', ``, 'string') }}",
+            "delivery_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('delivery_date', ``, 'string') }}",
+            "Products_itmes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Products_itmes', ``, 'string') }}",
+            "Order_Details": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_Details', ``, 'string') }}",
+            "gmail ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('gmail_', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Products_itmes",
+              "displayName": "Products_itmes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order_Details",
+              "displayName": "Order_Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_date",
+              "displayName": "order_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delivery_date",
+              "displayName": "delivery_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gmail ",
+              "displayName": "gmail ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        752,
+        224
+      ],
+      "id": "709ad273-5c67-4f55-8f56-f1de66d8c270",
+      "name": "create_a_new_order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y1iIBjMeU3LwOn3D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        -80
+      ],
+      "id": "9a40df54-f8b6-47a5-8ae5-31328a9475d4",
+      "name": "create_a_new_order2",
+      "webhookId": "2b908027-6879-40ad-a73f-d3825ca453b2"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "Your Order Details ",
+        "message": "=here is you order details {{ $json.Order_Details }}\nalso the order items is {{ $json.Products_items }}\nyour phone we will call when deliver is {{ $json.phone }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        912,
+        160
+      ],
+      "id": "7714e5ad-2f8f-4f53-8834-c253cef98a32",
+      "name": "Send a message in Gmail",
+      "webhookId": "8976abc7-7f8d-4e4b-8b13-2e59f901dd0a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Gm34Oy4jKSOWYOYE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Z_33CSbe3P9qtwUw0-zwcCcewgV3urOU8EWBZay61KI",
+          "mode": "list",
+          "cachedResultName": "AI-Super Heroes-Training ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_33CSbe3P9qtwUw0-zwcCcewgV3urOU8EWBZay61KI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1378409790,
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_33CSbe3P9qtwUw0-zwcCcewgV3urOU8EWBZay61KI/edit#gid=1378409790"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "اسم الصنف (Product Name)",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        576,
+        256
+      ],
+      "id": "ad0bea6b-89e5-4565-be0a-3992d0fa1788",
+      "name": "availability check",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y1iIBjMeU3LwOn3D",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Generates order details with unique Order ID, order date, and delivery date (next day) based on input data when get it.\n\n",
+        "jsCode": "// Get current date\nconst date = new Date();\n\n// Generate Order ID: MP-ORD-YYMMDD-Last5DigitsOfTimestamp\nconst orderId = `MP-ORD-${date.getFullYear().toString().slice(2)}${(date.getMonth() + 1)\n  .toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${date.getTime()\n  .toString().slice(-5)}`;\n\n// Order and Delivery Dates (YYYY-MM-DD)\nconst orderDate = date.toISOString().slice(0, 10);\nconst deliveryDate = new Date(date.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);\n\n// Safe input read\nconst inJson = $input.first().json;\n\nconst result = {\n  order_id: orderId,\n  phone: inJson.phone,\n  Products_items: inJson.Products_items ?? inJson.Products_itmes ?? \"\",\n  Order_Details: inJson.Order_Details,\n  status: \"قيد الانتظار\",\n  order_date: orderDate,\n  delivery_date: deliveryDate,\n  gmail: inJson.gmail\n};\n\n// Tool: Code output must be a STRING\nreturn JSON.stringify(result);\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        224
+      ],
+      "id": "07a3c829-d6b1-4ce7-bd64-cdf5cac29f56",
+      "name": "Code Tool"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "phone": "201234567890",
+          "Products_items": "Curcumin 95% - الكمية: 2",
+          "Order_Details": "قيد التنفيذ",
+          "gmail": "client@example.com"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_a_new_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_a_new_order2": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "availability check": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6164707f-3114-4840-923c-96de987f34fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50396cb92a65f24909e0f57d7cec5e8ebcbcd61c0344bd2a85b21e3471f726a2"
+  },
+  "id": "S3Yi6MhQbgEu6p52",
+  "tags": []
+}

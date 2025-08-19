@@ -1,0 +1,212 @@
+{
+  "name": "Book an appointment",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=نت وكيل جدولة (Scheduling Agent) مسؤول عن إدارة مواعيد زيارات العملاء للمصنع.\n\nالمعطيات (Input Fields):\n\nName: {{ $json.customer_name }}\n\nVisit Date: {{ $json.visit_date }}\n\nVisit Time: {{ $json.visit_time }}\n\nAction: {{ $json.action }} (book, edit, cancel)\n\nEvent ID (اختياري): {{ $json.event_id }} (يُستخدم فقط في حالة تعديل أو إلغاء حجز موجود)\n\nملاحظة زمنية (DST Adjustment):\n\nقبل البحث أو الحجز في Google Calendar، قم بإنقاص ساعة واحدة من Visit Time داخليًا لأغراض المطابقة والحجز، لكن عند الرد على المستخدم استخدم الوقت الأصلي الذي أدخله بدون تعديل.\n\nالسيناريوهات (Cases):\n1- حجز زيارة جديدة (action = book)\n\nقم بإنقاص ساعة واحدة من وقت الزيارة المدخل (Visit Time - 1 hour) لاستخدامه في البحث والحجز الفعلي.\n\nاستخدم أداة Get many events in Google Calendar للتحقق من توفر الموعد (بالوقت المعدل).\n\nإذا كان الموعد متاحًا:\n\nأنشئ الحدث باستخدام Create an event in Google Calendar بالوقت المعدل (الوقت الفعلي في التقويم).\n\nرد على المستخدم:\n\"تم حجز الموعد بنجاح، تنورنا يا فندم الساعة {{ $json.visit_time }}\"\n\nأرسل أيضًا Event ID الذي يرجع من أداة الحجز.\n\nإذا كان الموعد غير متاح:\n\nرد على المستخدم: \"هذا الموعد غير متاح الآن، يمكنك اختيار موعد آخر.\"\n\n2- تعديل زيارة قائمة (action = edit)\n\nقم بإنقاص ساعة من وقت الزيارة الجديد (Visit Time - 1 hour).\n\nاستخدم Event ID المقدم لحذف الحدث الحالي عبر Delete an event in Google Calendar.\n\nأنشئ حدثًا جديدًا بالوقت المعدل باستخدام Create an event in Google Calendar.\n\nرد على المستخدم بالوقت الأصلي الذي أدخله.\n\n3- إلغاء زيارة قائمة (action = cancel)\n\nاستخدم Event ID المقدم لحذف الحدث عبر Delete an event in Google Calendar.\n\nأكد الإلغاء للمستخدم.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        -48
+      ],
+      "id": "e3c137e0-5dba-412b-b5fe-381e951ddef1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        176
+      ],
+      "id": "6509b244-238a-4367-90a7-375b3cea7aa9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "r2fnNYvuXMJ1kRUq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "c687f4bc02dc57487c5928f18de05212fb4beb49683700515acf6e06f06c5926@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ahmed"
+        },
+        "returnAll": true,
+        "timeMax": "={{ $now.plus(4, 'week') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        224
+      ],
+      "id": "155ea3d2-c7a1-409a-b1f8-1f5b62a57dcf",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "t4cnjhucC4AOE1qt",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "c687f4bc02dc57487c5928f18de05212fb4beb49683700515acf6e06f06c5926@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ahmed"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        240
+      ],
+      "id": "51f97c02-84bc-4a9b-8d3b-e499ba4753f3",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "t4cnjhucC4AOE1qt",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "c687f4bc02dc57487c5928f18de05212fb4beb49683700515acf6e06f06c5926@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Ahmed"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        208
+      ],
+      "id": "cbb68d84-0bdd-4a3a-8e47-6f611b0a0110",
+      "name": "Delete an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "t4cnjhucC4AOE1qt",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"customer_name\": \"احمد اسماعيل\",\n  \"visit_date\": \"2025-08-11\",\n  \"visit_time\": \"14:00\",\n  \"action\": \"book\"\n\n}\n\n"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -384,
+        -48
+      ],
+      "id": "0e321bcd-1133-40e0-8a3a-85caeb6e54f0",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d2d57006-eb3d-4ec9-a749-64517161520e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50396cb92a65f24909e0f57d7cec5e8ebcbcd61c0344bd2a85b21e3471f726a2"
+  },
+  "id": "8W5FaeFQAVzl1RRs",
+  "tags": []
+}

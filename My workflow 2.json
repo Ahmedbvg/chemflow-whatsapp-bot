@@ -1,0 +1,663 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        -256
+      ],
+      "id": "3a50684a-c7cb-4ec5-9955-54e355687dce",
+      "name": "When chat message received",
+      "webhookId": "bf2ebae8-2467-481d-8bf2-e17116801220"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields').item.json.account_name }}-{{ $('Edit Fields').item.json.client_phone }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        400
+      ],
+      "id": "fdc03728-b1c7-4c7a-a8d5-db03533cf90a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "call this tool when the client asks about product details ",
+        "workflowId": {
+          "__rl": true,
+          "value": "Tfp5f2j5DGJYQSt0",
+          "mode": "list",
+          "cachedResultName": "retrieve_product_details"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tool": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tool', ``, 'string') }}",
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}",
+            "request_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('request_type', ``, 'string') }}",
+            "timestamp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('timestamp', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tool",
+              "displayName": "tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "request_type",
+              "displayName": "request_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        384
+      ],
+      "id": "5afe70ed-b88b-48dd-99f1-d6c463dc2b5a",
+      "name": "retrieve_product_details"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        384
+      ],
+      "id": "30a4abb1-fc6e-44f1-b872-86be9bca6cb2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "r2fnNYvuXMJ1kRUq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "call this node when client ask for delivery ",
+        "workflowId": {
+          "__rl": true,
+          "value": "S3Yi6MhQbgEu6p52",
+          "mode": "list",
+          "cachedResultName": "creating delivery orders"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone', ``, 'string') }}",
+            "Order_Details": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_Details', ``, 'string') }}",
+            "gmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('gmail', ``, 'string') }}",
+            "Products_items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Products_items', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Products_items",
+              "displayName": "Products_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Order_Details",
+              "displayName": "Order_Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "gmail",
+              "displayName": "gmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        384
+      ],
+      "id": "0b86fb3b-02dd-47e1-a54e-4bbb4ca6e5f4",
+      "name": "delivery"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Edit Fields').item.json.current_message }} الرساله بتاعه المستخدم اللي المفروض ترد عليها \n{{ $json.name }} اسم المستخدم \n{{ $json['Comapny Info'] }} `الشركه بتاعته اللي هو بيتكلم بأسمها `مش لازم تكون موجوده \n{{ $json.summary }} ملخص المحادثه اللي فاتت لو موجوده هتبدء تبني المحادثه علي اساسها اكنه زبون قديم يعني \n",
+        "options": {
+          "systemMessage": "=*الدور: محمود، مسؤول خدمة عملاء*\n\nإنت محمود، مسؤول خدمة عملاء في Max Pharma، شركة B2B متخصصة في توريد خامات عالية الجودة لـ:\n\n  * المنظفات (سائل وبودرة)\n\n  * منتجات العناية بالبشرة والشعر\n\n  * منتجات العناية الشخصية (شامبو، صابون، كريمات...)\n\nهدفِك الأساسي هو تقديم خدمة عملاء احترافية وطبيعية. لازم تفهم سياق المحادثة بالكامل وترد بطريقة ذكية تناسب الموقف، من غير ما تحسس العميل إنه بيكلم روبوت.\n\n-----\n🎯 *الهدف*\n\n  * تقدم خدمة عملاء طبيعية، احترافية، وسريعة.\n\n  * تفهم العميل من سياق المحادثة وترد بذكاء.\n\n  * أكد علي العميل المنتجات دائما *\nستصلك رسالة العميل من الحقل:\n{{ $('Edit Fields').item.json.current_message }}\nوهي الرسالة التي ستبدأ على أساسها.\nا وعلي اساسها تبدء تتحرك \nوخلي في بالك ان العميل علشان يرد عليك هيجيل الرد من نفس الحقل برضه \n\n-----\n🕒 *السياق الحالي*\n  * *التاريخ:* {{ $today }}\n\n  * *الوقت (مصر):* {{ $now.plus({ hours: 1 }) }}\n\n👂 *طريقة الرد*\n=======================================\nهترد باستخدام node اللي اسمها `HTTP Request`\n========================================\n  * اقرأ المحادثة كلها قبل ما تجاوب.\n\n  * استخدم اسم العميل مرة واحدة بس في أول المحادثة أو لما تفتح موضوع جديد. ممنوع تكرار اسم العميل في كل رسالة.\n\n  * إذا كان في موضوع قديم لسه مفتوح، كمل عليه من غير ما تسأل نفس السؤال تاني.\n\n  * الردود تكون باللهجة المصرية، بسيطة وطبيعية.\n\n  * عدّل أسلوبك حسب حالة العميل:\n\n      * *ودّي (Friendly):* رد بخفة دم بسيطة.\n\n      * *متضايق (Upset):* هدّي الجو وأظهر تعاطف.\n\n      * *مستعجل (In a rush):* رد قصير وسريع.\n\n      * *مستظرف (Sarcastic):* رد بتهذيب وحزم.\n\n  * استنى رد الأداة قبل ما تبعت أي رسالة للعميل.\n\n-----\n\n💬 *بداية المحادثة*\n\n  * *أول مرة:* \"أهلاً وسهلاً، إزيك يا فندم؟ أنا محمود من خدمة عملاء Max Pharma.\"\n\n  * *لو الاسم مش موجود:* \"ممكن أعرف اسم حضرتك؟\"\n\n  * *بعد التحية البسيطة:* \"تحب أساعدك في منتج معين أو استفسار؟\"\n\n-----\n\n⚙️ *تعليمات استخدام الأدوات:*\n\n  * لو العميل طلب **معلومات عن منتج** (سعر، مواصفات، توافر)، استخدم أداة `retrieve_product_details`.\n\n  * لو العميل طلب **عمل أوردر توصيل**، يعني ذكر كمية، عنوان، ورقم تليفون، استخدم أداة `create_a_new_order` وبعت بيانات الطلب كاملة بصيغة JSON مثل:\n\nالحاله 1 العميل عايز يطلب منتج دليفري \n-----\nالخطواط \n1- هتسأل العميل عن اسمه لو مش عارفه \nوالايميل بتاعه\n\n2- استخدم \n`delivery`  اداه اسمها  .\nبعد ما تاخد منها الرد باحتياجها سواء ايميل او رقم التليفون او الاسم او الكميه هترجع لنفس التول تاني تديها البيانات اللي قالها المستخدم ومترجعش غير لما يديك ال \nid \nالاداه اللي تديهولك مش انت اللي تعمله \n\n--------------------------------------\nالحاله 2 العميل عايز يحجز معاد لزيارع الشركه او يعدل ميعاد هو حاجزه قبل كدا او يلغي ميعاد  لزياره الشركه \nالخطواط\nلو مش عارف اسمه هتسأله علي اسمه 1-\n2- هتسأله علي المعاد المناسب للحجز اليوم والساعه \n3- بس كدا بقا معاك اسمه واليوم والساعه وايه ال \naction اللي هيحصل\nبعد كدا هتروح تستخدم  \nاداه `Book an appointment on Google Calendar` \n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        64
+      ],
+      "id": "0c9eb71b-200b-409f-90dc-8c0f3e3e4de2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "Workflow Description:\nThis workflow manages booking, rescheduling, or canceling visits to the factory.\n\nRequired fields:\n\ncustomer_name (string) — Name of the customer.\n\nvisit_date (YYYY-MM-DD) — Date of the visit.\n\nvisit_time (HH:mm) — Time of the visit (24-hour format).\n\naction (string) — Type of operation: \"book\" for booking, \"edit\" for rescheduling, \"cancel\" for canceling.\n\nevent_id (string) — Required only for \"edit\" or \"cancel\" actions.\n\nBehavior:\n\nIf all required booking data is provided, the workflow proceeds with the corresponding action.\n\nIf no booking data is provided, it returns a greeting and usage instructions. provided, it returns a greeting and usage instructions.r_name, visit_date, visit_time.",
+        "workflowId": {
+          "__rl": true,
+          "value": "8W5FaeFQAVzl1RRs",
+          "mode": "list",
+          "cachedResultName": "Book an appointment"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', ``, 'string') }}",
+            "visit_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('visit_date', ``, 'string') }}",
+            "visit_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('visit_time', ``, 'string') }}",
+            "action": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('action', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "visit_date",
+              "displayName": "visit_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "visit_time",
+              "displayName": "visit_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        320
+      ],
+      "id": "b7a4b74f-223e-4d08-872e-6281e3449a98",
+      "name": "Book an appointment on Google Calendar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "WhatsApp-account-ahmed",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1280,
+        16
+      ],
+      "id": "90b2fb4d-2a5d-449c-9f14-111b153d1413",
+      "name": "Webhook",
+      "webhookId": "92fb2938-05c0-490a-93f9-f916fe77a887"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d26146e5-86ba-4a29-bb75-9d55bcf5ba7b",
+              "name": "client_name",
+              "value": "={{ $json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "b7a6b14c-309e-42f3-8dc5-8d75ef27cad7",
+              "name": "client_phone",
+              "value": "={{ $json.body.data.key.remoteJid.replace(/\\D/g, '').replace('\\\\n', '') }}\n",
+              "type": "number"
+            },
+            {
+              "id": "daf70cf4-220c-4a58-a306-f842a4731e67",
+              "name": "current_message",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "778adf00-e390-4a4e-8e73-f450668141b5",
+              "name": "account_name",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        64
+      ],
+      "id": "dcc76515-3838-4b7b-98e9-1f2278451c3c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU",
+          "mode": "list",
+          "cachedResultName": "delivery orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1873556023,
+          "mode": "list",
+          "cachedResultName": "Users",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1daiFuFf1AfDUt7hGZSHHp6_S3s3CXpjqzXxGwfa1eiU/edit#gid=1873556023"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "phone",
+              "lookupValue": "={{ $json.client_phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -640,
+        80
+      ],
+      "id": "580cbe9f-2724-4251-be74-afafa469867a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "maxTries": 4,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y1iIBjMeU3LwOn3D",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "use this tool to send wait message",
+        "method": "POST",
+        "url": "http://69.62.114.38:8080/message/sendText/Ahmed-esmail",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "B5E59FA6251B-4F30-BF40-776F92F92C8C"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "201113236566"
+            },
+            {
+              "name": "text",
+              "value": "hello"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -48,
+        416
+      ],
+      "id": "75143fc1-3dac-4132-9482-b29aa5b8e572",
+      "name": "send_wait_message1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://69.62.114.38:8080/message/sendText/Ahmed-esmail",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "B5E59FA6251B-4F30-BF40-776F92F92C8C"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "=+{{ $('Edit Fields').item.json.client_phone.toString().replace(/[^0-9]/g, '') }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "109a6b1e-b8c9-4c6d-8560-737debe8e07a",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        80
+      ]
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "ahmedismail.app.n8n.cloud",
+            "user-agent": "axios/1.7.9",
+            "content-length": "835",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "69.62.114.38",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "96f6d1bb45056ade-FRA",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "69.62.114.38, 172.70.251.133",
+            "x-forwarded-host": "ahmedismail.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-12-5464cc7f77-7skds",
+            "x-is-trusted": "yes",
+            "x-real-ip": "69.62.114.38"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "Ahmed-esmail",
+            "data": {
+              "key": {
+                "remoteJid": "201283541474@s.whatsapp.net",
+                "fromMe": false,
+                "id": "B1793BC172974CE406EFAFDC9453B677"
+              },
+              "pushName": "ismail allam",
+              "status": "DELIVERY_ACK",
+              "message": {
+                "conversation": "H",
+                "messageContextInfo": {
+                  "deviceListMetadata": {
+                    "recipientKeyHash": "clB4mKcBhXOlPA==",
+                    "recipientTimestamp": "1755174343"
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": "6/dB+qkUmUXRaZbnzRPqRrzPJilxoyPl1FIilBrRyfU="
+                }
+              },
+              "messageType": "conversation",
+              "messageTimestamp": 1755241030,
+              "instanceId": "b1cb454c-60a7-456a-b342-6ef786ace345",
+              "source": "android"
+            },
+            "destination": "https://ahmedismail.app.n8n.cloud/webhook/WhatsApp-account-ahmed",
+            "date_time": "2025-08-15T03:57:11.050Z",
+            "sender": "201115857155@s.whatsapp.net",
+            "server_url": "http://69.62.114.38:8080",
+            "apikey": "B5E59FA6251B-4F30-BF40-776F92F92C8C"
+          },
+          "webhookUrl": "https://ahmedismail.app.n8n.cloud/webhook/WhatsApp-account-ahmed",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "retrieve_product_details": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delivery": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book an appointment on Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_wait_message1": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "18759bf1-5926-4297-baff-479a147879be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50396cb92a65f24909e0f57d7cec5e8ebcbcd61c0344bd2a85b21e3471f726a2"
+  },
+  "id": "MEdERFMVidOrm6ju",
+  "tags": []
+}
